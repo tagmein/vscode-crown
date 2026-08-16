@@ -1,0 +1,90 @@
+{
+  "name": "vscode-crown",
+  "displayName": "Crown",
+  "description": "Crown language support: syntax highlighting, command IntelliSense, and formatting",
+  "version": "0.1.2",
+  "publisher": "tagmein",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Formatters"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onLanguage:crown",
+    "onLanguage:crown-assembly"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "crown",
+        "aliases": [
+          "Crown",
+          "crown"
+        ],
+        "extensions": [
+          ".cr",
+          ".mcr"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "crown-assembly",
+        "aliases": [
+          "Crown Assembly",
+          "crown-assembly"
+        ],
+        "extensions": [
+          ".ca"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "crown",
+        "scopeName": "source.crown",
+        "path": "./syntaxes/crown.tmLanguage.json"
+      },
+      {
+        "language": "crown-assembly",
+        "scopeName": "source.crown-assembly",
+        "path": "./syntaxes/crown-assembly.tmLanguage.json"
+      }
+    ],
+    "semanticTokenTypes": [
+      {
+        "id": "crownName",
+        "description": "Crown name or name-path segment literal",
+        "superType": "variable"
+      }
+    ],
+    "semanticTokenScopes": [
+      {
+        "language": "crown",
+        "scopes": {
+          "crownName": ["variable.other.name.crown"]
+        }
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tagmein/vscode-crown"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/vscode": "^1.85.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

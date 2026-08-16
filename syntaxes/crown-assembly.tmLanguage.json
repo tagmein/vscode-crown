@@ -1,0 +1,70 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Crown Assembly",
+  "scopeName": "source.crown-assembly",
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#string" },
+    { "include": "#keyword" },
+    { "include": "#number" },
+    { "include": "#command" },
+    { "include": "#spread" },
+    { "include": "#punctuation" },
+    { "include": "#unquoted" }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.line.number-sign.crown-assembly",
+      "match": "#.*$"
+    },
+    "string": {
+      "name": "string.quoted.single.crown-assembly",
+      "begin": "'",
+      "end": "'",
+      "patterns": [
+        {
+          "name": "constant.character.escape.crown-assembly",
+          "match": "\\\\['\\\\]"
+        }
+      ]
+    },
+    "keyword": {
+      "name": "constant.language.crown-assembly",
+      "match": "\\b(?:null|undefined|true|false)\\b"
+    },
+    "number": {
+      "name": "constant.numeric.crown-assembly",
+      "match": "(?<![A-Za-z0-9_])(?:-?(?:0|[1-9]\\d*)(?:\\.\\d+)?|-?Infinity|NaN)(?![A-Za-z0-9_])"
+    },
+    "command": {
+      "match": "(?:^|(?<=[,\\[\\(]))\\s*(\\b(?:map_length_entries|string_append_char|string_starts_with|compare_string_eq|sys_local_minutes|string_append_buf|string_ends_with|map_set_dynamic|map_get_dynamic|map_has_dynamic|string_index_of|tree_skip_block|sys_date_string|string_compare|string_char_at|tree_position|string_concat|string_length|run_ca_string|print_newline|sys_stat_file|string_finish|file_release|array_length|tree_advance|tree_restore|tree_release|register_set|register_get|sys_getdents|string_slice|register_to|jump_if_not|map_type_at|string_new|compare_eq|compare_lt|compare_gt|tree_parse|tree_value|array_push|map_delete|heap_alloc|args_count|print_char|sys_getcwd|str_concat|map_key_at|map_val_at|file_read|sys_epoch|to_string|to_number|tree_type|tree_save|tree_seek|array_get|array_set|array_new|map_copy|args_get|sys_exit|jump_if|map_new|map_set|map_get|map_has|str_dup|typeof|define|invoke|return|string|subtract|multiply|divide|label|print|value|poke8|peek8|jump|push|add|log|pop)\\b)",
+      "captures": {
+        "1": { "name": "support.function.crown-assembly" }
+      }
+    },
+    "spread": {
+      "name": "keyword.operator.spread.crown-assembly",
+      "match": "\\*"
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "punctuation.section.block.crown-assembly",
+          "match": "[\\[\\]]"
+        },
+        {
+          "name": "punctuation.section.expansion.crown-assembly",
+          "match": "[\\(\\)]"
+        },
+        {
+          "name": "punctuation.separator.statement.crown-assembly",
+          "match": ","
+        }
+      ]
+    },
+    "unquoted": {
+      "name": "string.unquoted.crown-assembly",
+      "match": "[^\\s,\\[\\]\\(\\)'#]+"
+    }
+  }
+}

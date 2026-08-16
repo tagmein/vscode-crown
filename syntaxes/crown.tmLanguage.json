@@ -1,0 +1,70 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Crown",
+  "scopeName": "source.crown",
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#string" },
+    { "include": "#keyword" },
+    { "include": "#number" },
+    { "include": "#command" },
+    { "include": "#spread" },
+    { "include": "#punctuation" },
+    { "include": "#unquoted" }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.line.number-sign.crown",
+      "match": "#.*$"
+    },
+    "string": {
+      "name": "string.quoted.single.crown",
+      "begin": "'",
+      "end": "'",
+      "patterns": [
+        {
+          "name": "constant.character.escape.crown",
+          "match": "\\\\['\\\\]"
+        }
+      ]
+    },
+    "keyword": {
+      "name": "constant.language.crown",
+      "match": "\\b(?:null|undefined|true|false)\\b"
+    },
+    "number": {
+      "name": "constant.numeric.crown",
+      "match": "(?<![A-Za-z0-9_])(?:-?(?:0|[1-9]\\d*)(?:\\.\\d+)?|-?Infinity|NaN)(?![A-Za-z0-9_])"
+    },
+    "command": {
+      "match": "(?:^|(?<=[,\\[\\(]))\\s*(<=|>=|<|>|=|\\b(?:current_error|clear_error|runJsonFile|get_error|function|set_raw|runFile|comment|current|default|entries|filter|global|multiply|prepend|promise|regexp|subtract|template|typeof|clone|divide|error|group|names|object|point|scope|unset|value|walk|will|find|keep|list|load|loop|call|drop|each|add|all|any|get|log|map|new|not|pick|set|tap|tell|try|at|do|is|it|to)\\b)",
+      "captures": {
+        "1": { "name": "support.function.crown" }
+      }
+    },
+    "spread": {
+      "name": "keyword.operator.spread.crown",
+      "match": "\\*"
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "punctuation.section.block.crown",
+          "match": "[\\[\\]]"
+        },
+        {
+          "name": "punctuation.section.expansion.crown",
+          "match": "[\\(\\)]"
+        },
+        {
+          "name": "punctuation.separator.statement.crown",
+          "match": ","
+        }
+      ]
+    },
+    "unquoted": {
+      "name": "string.unquoted.crown",
+      "match": "[^\\s,\\[\\]\\(\\)'#]+"
+    }
+  }
+}
