@@ -59,3 +59,30 @@ test("list entries are not names unless nested commands introduce them", () => {
   assert.deepEqual(namesOf("list [ Name, Symbol ]\n"), [])
   assert.deepEqual(namesOf("list [ [ get foo ] ]\n"), ["foo"])
 })
+
+test("object keys inside a nested list entry are names", () => {
+  const src = `list [
+ object [
+  site starryui.com
+  mount ui/lib/starry
+ ]
+]
+`
+  assert.deepEqual(namesOf(src), ["site", "mount"])
+})
+
+test("object keys stay names when object is a value after a key", () => {
+  assert.deepEqual(namesOf("object [ config object [ site x ] ]\n"), ["config", "site"])
+})
+
+test("list-as-value entries are not names", () => {
+  assert.deepEqual(namesOf("object [ items list [ Name, Symbol ] ]\n"), ["items"])
+})
+
+test("object keys stay names when object is a set argument", () => {
+  assert.deepEqual(namesOf("set foo object [ site x ]\n"), ["foo", "site"])
+})
+
+test("a key named list is a name; its value block is not object data", () => {
+  assert.deepEqual(namesOf("object [ list [ foo 1 ] ]\n"), ["list"])
+})

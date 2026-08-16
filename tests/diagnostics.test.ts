@@ -65,6 +65,35 @@ test("still flags unknown commands inside nested blocks in a list", () => {
   assert.equal(issues[0].name, "foo")
 })
 
+test("does not treat object keys inside a nested list entry as commands", () => {
+  const src = `list [
+ object [
+  site starryui.com
+  mount ui/lib/starry
+ ]
+]
+`
+  assert.deepEqual(diagnoseSource(src, "crown"), [])
+})
+
+test("does not treat object keys when object is a value after a key", () => {
+  assert.deepEqual(diagnoseSource("object [ config object [ site x ] ]\n", "crown"), [])
+})
+
+test("does not treat list entries when list is a value after a key", () => {
+  assert.deepEqual(diagnoseSource("object [ items list [ Name, Symbol ] ]\n", "crown"), [])
+})
+
+test("does not treat object keys when object is a set argument", () => {
+  assert.deepEqual(diagnoseSource("set foo object [ site x ]\n", "crown"), [])
+})
+
+test("still flags commands in a value block when the key is named list", () => {
+  const issues = diagnoseSource("object [ list [ foo 1 ] ]\n", "crown")
+  assert.equal(issues.length, 1)
+  assert.equal(issues[0].name, "foo")
+})
+
 test("does not flag comments in Crown Assembly", () => {
   assert.deepEqual(diagnoseSource("# Hello World\nlog hi\n", "crown-assembly"), [])
 })

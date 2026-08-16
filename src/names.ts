@@ -28,11 +28,48 @@ function markAtom(token: Token, names: NameLiteral[]): void {
   }
 }
 
-function walkValue(token: Token, names: NameLiteral[]): void {
-  if (token.kind === "atom") {
-    return
+function dataCommandName(token: Token | undefined): "list" | "object" | undefined {
+  if (token?.kind === "atom" && (token.value === "list" || token.value === "object")) {
+    return token.value
   }
-  walk(token.statements, names)
+  return undefined
+}
+
+function walkValue(token: Token, names: NameLiteral[]): void {
+  walkValueTokens([token], names)
+}
+
+function walkValueTokens(tokens: Token[], names: NameLiteral[]): void {
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index]
+    if (token.kind === "atom") {
+      continue
+    }
+    const kind = dataCommandName(tokens[index - 1])
+    if (kind === "object") {
+      walkObjectData(token.statements, names)
+    } else if (kind === "list") {
+      walkListData(token.statements, names)
+    } else {
+      walk(token.statements, names)
+    }
+  }
+}
+
+function walkObjectData(entries: Statement[], names: NameLiteral[]): void {
+  for (const entry of entries) {
+    const [key, ...rest] = entry.tokens
+    if (key?.kind === "atom") {
+      markAtom(key, names)
+    } else if (key) {
+      walk(key.statements, names)
+    }
+    walkValueTokens(rest, names)
+  }
+}
+
+function walkListData(entries: Statement[], names: NameLiteral[]): void {
+  walk(entries, names)
 }
 
 function markNameArgs(tokens: Token[], names: NameLiteral[]): void {
@@ -59,8 +96,15 @@ function walk(statements: Statement[], names: NameLiteral[]): void {
       if (args.length === 0) {
         continue
       }
+      const last = args[args.length - 1]
+      const prev = args[args.length - 2]
+      if (last && last.kind !== "atom" && dataCommandName(prev)) {
+        markNameArgs(args.slice(0, -2), names)
+        walkValueTokens(args.slice(-2), names)
+        continue
+      }
       markNameArgs(args.slice(0, -1), names)
-      walkValue(args[args.length - 1], names)
+      walkValue(last, names)
       continue
     }
 
@@ -79,17 +123,7 @@ function walk(statements: Statement[], names: NameLiteral[]): void {
         if (token.kind === "atom") {
           continue
         }
-        for (const entry of token.statements) {
-          const [key, ...rest] = entry.tokens
-          if (key?.kind === "atom") {
-            markAtom(key, names)
-          } else if (key) {
-            walk(key.statements, names)
-          }
-          for (const value of rest) {
-            walkValue(value, names)
-          }
-        }
+        walkObjectData(token.statements, names)
       }
       continue
     }
@@ -102,25 +136,19 @@ function walk(statements: Statement[], names: NameLiteral[]): void {
           walk(args[0].statements, names)
         }
       }
-      for (const token of args.slice(1)) {
-        walkValue(token, names)
-      }
+      walkValueTokens(args.slice(1), names)
       continue
     }
 
     if (commandName === "list") {
-      for (const token of args) {
-        walkValue(token, names)
-      }
+      walkValueTokens(args, names)
       continue
     }
 
     if (command && command.kind !== "atom") {
       walk(command.statements, names)
     }
-    for (const token of args) {
-      walkValue(token, names)
-    }
+    walkValueTokens(args, names)
   }
 }
 
